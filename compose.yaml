@@ -13,4 +13,5 @@ services:
       - ./media:/media:ro
       - ./data:/data
 
-    restart: unless-stopped
+    # Not unless-stopped: Podman's boot service only starts "always" containers.
+    restart: always
