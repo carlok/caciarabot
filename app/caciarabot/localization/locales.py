@@ -27,4 +27,8 @@ def load_locales(locales_dir: Path, default_locale: str) -> Locales:
     for locale_file in sorted(locales_dir.glob("*.json")):
         locale_code = locale_file.stem
         translations[locale_code] = json.loads(locale_file.read_text(encoding="utf-8"))
+    if default_locale not in translations:
+        raise FileNotFoundError(
+            f"no translation file for default locale {default_locale!r} in {locales_dir.resolve()}"
+        )
     return Locales(translations, default_locale)
