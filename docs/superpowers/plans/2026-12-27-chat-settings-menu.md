@@ -1600,6 +1600,8 @@ async def test_startup_wires_the_settings_menu(tmp_path, monkeypatch):
         "CACIARABOT_OWNER_ID": "7",
         "CACIARABOT_ADMIN_CHAT_IDS": "-100123",
         "CACIARABOT_LLM_ENABLED": "true",
+        # only the tracked pack: a developer's local custom pack must not matter
+        "CACIARABOT_REACTION_PACKS": "core-it",
     }
     for name, value in settings.items():
         monkeypatch.setenv(name, value)

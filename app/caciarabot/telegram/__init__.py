@@ -1,3 +1,7 @@
-from caciarabot.telegram.handlers import router
+from caciarabot.telegram import handlers, settings_menu
 
-__all__ = ["router"]
+# The settings router goes first: the main one ends in a catch-all message
+# handler, which would swallow /settings.
+routers = (settings_menu.router, handlers.router)
+
+__all__ = ["routers"]
