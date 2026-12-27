@@ -356,11 +356,11 @@ Volumes:
 
 ### Surviving a host reboot
 
-`compose.yaml`'s `restart: unless-stopped` only restarts the container
-if Podman's own tracking process is already up — it does **not**, by
-itself, guarantee the container comes back after a full host reboot.
-Rootless Podman has no persistent system daemon like Docker's; that
-requires two more things to be true:
+Rootless Podman has no persistent system daemon like Docker's. After a
+reboot the container is started by `podman-restart.service`, which only
+picks up containers with `restart: always`, the policy `compose.yaml`
+sets. A restart policy alone is not enough: two more things have to be
+true.
 
 ```bash
 loginctl show-user $USER | grep Linger              # should say Linger=yes
@@ -370,11 +370,10 @@ systemctl --user is-enabled podman-restart.service   # should say "enabled"
 If either isn't set: `sudo loginctl enable-linger $USER` and
 `systemctl --user enable podman-restart.service`.
 
-For a setup that doesn't depend on getting both of those right, use
-the **Quadlet** unit at [`deploy/caciarabot.container`](deploy/caciarabot.container)
-instead — systemd manages the container directly (no linger/
-podman-restart dependency at all). Install instructions are in the
-file's header comment.
+For a setup that doesn't depend on `podman-restart.service`, use the
+**Quadlet** unit at [`deploy/caciarabot.container`](deploy/caciarabot.container)
+instead — systemd manages the container directly (linger is still
+needed). Install instructions are in the file's header comment.
 
 ### Fast local iteration
 

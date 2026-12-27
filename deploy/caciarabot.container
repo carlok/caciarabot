@@ -1,8 +1,7 @@
 # Podman Quadlet unit — systemd manages start/stop/restart-on-boot
-# directly, with no dependency on `loginctl enable-linger` +
-# `podman-restart.service` being correctly enabled (the standard
-# rootless-Podman reboot-persistence gotcha compose.yaml's
-# `restart: unless-stopped` alone doesn't cover).
+# directly, with no dependency on `podman-restart.service`. As with any
+# rootless user unit, `loginctl enable-linger` is still needed for it to
+# start at boot.
 #
 # Install (adjust the path below if the repo isn't cloned at ~/caciarabot):
 #
