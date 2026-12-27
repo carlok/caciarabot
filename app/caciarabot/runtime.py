@@ -37,3 +37,11 @@ class Runtime:
     digest_fallback_comments: tuple[str, ...] = ()
     bot_id: int | None = None
     bot_username: str | None = None
+    # bot_config is what the bot acts on; env_config is what .env says. They
+    # differ only where the /settings menu has changed something.
+    env_config: BotConfig | None = None
+    admin_chat_ids: frozenset[int] = frozenset()
+
+    def __post_init__(self) -> None:
+        if self.env_config is None:
+            self.env_config = self.bot_config

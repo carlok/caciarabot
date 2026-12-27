@@ -99,7 +99,8 @@ and media changes without relying on `/reload` in the chat.
 
 The production image is distroless: no shell, no `printenv`. So the bot
 tells you instead. On every start it logs every setting it really read
-(all of `BotConfig`, no credentials):
+(all of `BotConfig`, no credentials). These are the `.env` values; anything
+changed through `/settings` follows on a `setting_overrides_applied` line:
 
 ```bash
 podman compose logs | grep settings_loaded
@@ -116,6 +117,20 @@ only `down` then `up -d` does (which `deploy/update.sh` does). And
 percentage of observed messages, so "it replies too often" can be
 answered with a number: spontaneous replies should sit near
 `CACIARABOT_LLM_REPLY_PROBABILITY`.
+
+## Changing settings from the chat
+
+`/settings` posts a button menu: how often the bot replies and reacts, which
+behaviours are on, and how often word triggers fire in that chat.
+
+- **Who:** `CACIARABOT_OWNER_ID` in any chat; administrators of the chats
+  listed in `CACIARABOT_ADMIN_CHAT_IDS`, in their own chat.
+- **Scope:** every setting applies to all chats, except word reactions, which
+  is per chat.
+- **Precedence:** a value chosen in the menu overrides `.env` until you reset
+  it, or until you change that same setting in `.env` and redeploy.
+- **Not in the menu:** credentials, the model, the endpoint URL, dry run,
+  times and word lists. Those stay in `.env`.
 
 ## Telegram privacy mode (read this first)
 

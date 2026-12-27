@@ -9,6 +9,7 @@ import dataclasses
 
 import pytest
 from caciarabot.config.env import (
+    admin_chat_ids_from_env,
     bot_config_from_env,
     environment_variable_name,
     llm_api_key_from_env,
@@ -210,3 +211,20 @@ def test_gemini_key_is_used_only_against_gemini():
 
 def test_blank_keys_count_as_unset():
     assert llm_api_key_from_env({"LLM_API_KEY": " ", "GEMINI_API_KEY": ""}, DEFAULT_BASE_URL) is None
+
+
+def test_admin_chat_ids_are_parsed_from_a_comma_list():
+    ids, errors = admin_chat_ids_from_env({"CACIARABOT_ADMIN_CHAT_IDS": " -1001, -22 ,"})
+
+    assert ids == {-1001, -22}
+    assert errors == []
+
+
+def test_unset_admin_chat_ids_means_no_chats():
+    assert admin_chat_ids_from_env({}) == (frozenset(), [])
+
+
+def test_a_bad_admin_chat_id_is_a_configuration_error():
+    _, errors = bot_config_from_env({"CACIARABOT_ADMIN_CHAT_IDS": "-1001,my group"})
+
+    assert [error.field for error in errors] == ["CACIARABOT_ADMIN_CHAT_IDS"]

@@ -12,14 +12,15 @@ from aiogram import Bot, Dispatcher
 from dotenv import load_dotenv
 
 from caciarabot.bootstrap import load_configuration, load_text_pools
-from caciarabot.config.env import llm_api_key_from_env
+from caciarabot.config.env import admin_chat_ids_from_env, llm_api_key_from_env
+from caciarabot.config.overrides import apply_overrides, changed_values
 from caciarabot.digest import run_digest_loop
 from caciarabot.llm import run_daily_thought_loop
 from caciarabot.localization import load_locales
 from caciarabot.logging_utils import log_event, log_loaded_settings
 from caciarabot.runtime import Runtime
 from caciarabot.storage import connect
-from caciarabot.telegram import router
+from caciarabot.telegram import routers
 
 
 def _env_path(name: str, default: str) -> Path:
@@ -71,6 +72,15 @@ async def _main() -> None:
     locales = load_locales(Path("locales"), bot_config.default_locale)
     db = connect(data_dir / "caciarabot.db")
 
+    # settings_loaded above shows what .env says; this shows what the
+    # /settings menu has changed on top of it.
+    env_config = bot_config
+    bot_config = apply_overrides(db, env_config)
+    overridden = changed_values(env_config, bot_config)
+    if overridden:
+        log_event("setting_overrides_applied", **overridden)
+    admin_chat_ids, _ = admin_chat_ids_from_env(os.environ)
+
     bot = Bot(token=token)
     me = await bot.get_me()
 
@@ -99,6 +109,8 @@ async def _main() -> None:
         digest_fallback_comments=prompt_pools["digest_fallback"],
         bot_id=me.id,
         bot_username=me.username,
+        env_config=env_config,
+        admin_chat_ids=admin_chat_ids,
     )
 
     log_event(
@@ -106,20 +118,21 @@ async def _main() -> None:
         reaction_rules=len(rules),
         reaction_packs=len(bot_config.reaction_packs),
         bot_username=me.username,
+        admin_chats=len(admin_chat_ids),
     )
 
     dp = Dispatcher()
-    dp.include_router(router)
+    dp.include_routers(*routers)
 
     # asyncio keeps only weak references to tasks, so a fire-and-forget
     # create_task can be garbage-collected mid-run. Holding them here for the
     # lifetime of polling keeps the scheduled loops alive.
     background_tasks: list[asyncio.Task] = []
 
-    if bot_config.llm_enabled and bot_config.llm_daily_thought_enabled:
+    # Both loops run whenever the LLM is on, whatever their switches say:
+    # each checks its own when it wakes, so /settings can flip it live.
+    if bot_config.llm_enabled:
         background_tasks.append(asyncio.create_task(run_daily_thought_loop(bot, runtime)))
-
-    if bot_config.llm_enabled and bot_config.digest_enabled:
         background_tasks.append(asyncio.create_task(run_digest_loop(bot, runtime)))
 
     await dp.start_polling(bot, runtime=runtime)

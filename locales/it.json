@@ -1,5 +1,5 @@
 {
-  "help.text": "CaciaraBot osserva la chat e reagisce di tanto in tanto. Comandi disponibili:\n/help - mostra questo messaggio\n/status - mostra lo stato del bot in questa chat\n/sleep - mette il bot in pausa in questa chat (solo admin)\n/wake - riattiva il bot in questa chat (solo admin)\n/categories - mostra o modifica le categorie attive (solo admin per modificare)\n/stats - mostra le statistiche del bot\n/reload - ricarica la configurazione (solo admin)",
+  "help.text": "CaciaraBot osserva la chat e reagisce di tanto in tanto. Comandi disponibili:\n/help - mostra questo messaggio\n/status - mostra lo stato del bot in questa chat\n/sleep - mette il bot in pausa in questa chat (solo admin)\n/wake - riattiva il bot in questa chat (solo admin)\n/categories - mostra o modifica le categorie attive (solo admin per modificare)\n/stats - mostra le statistiche del bot\n/reload - ricarica la configurazione (solo admin)\n/settings - cambia il comportamento del bot (admin autorizzati)",
   "status.awake": "Attivo.",
   "status.sleeping": "Sto dormendo.",
   "status.passive_reactions_yes": "sì",
@@ -22,5 +22,23 @@
   "stats.line_emoji_reactions_sent": "Emoji reaction: {value} ({percent}% dei messaggi)",
   "stats.top_header": "Più frequenti:",
   "reload.success": "Configurazione ricaricata.",
-  "reload.failed": "Ricaricamento fallito:\n{errors}"
+  "reload.failed": "Ricaricamento fallito:\n{errors}",
+  "settings.title": "Impostazioni. Valgono per tutte le chat, tranne le reazioni alle parole. * = diverso da .env",
+  "settings.on": "sì",
+  "settings.off": "no",
+  "settings.normal": "normale",
+  "settings.back": "« Indietro",
+  "settings.reset": "Ripristina da .env",
+  "settings.expired": "Menu scaduto: scrivi di nuovo /settings.",
+  "settings.name.passive_reactions": "Reazioni passive",
+  "settings.name.emoji_reactions_enabled": "Reazioni emoji",
+  "settings.name.emoji_reaction_probability": "Probabilità emoji",
+  "settings.name.llm_reply_probability": "Probabilità risposta",
+  "settings.name.llm_cited_reply_enabled": "Risponde se citato",
+  "settings.name.llm_secret_enabled": "Segreto",
+  "settings.name.llm_secret_probability": "Probabilità segreto",
+  "settings.name.llm_secret_cooldown_seconds": "Pausa tra segreti",
+  "settings.name.llm_daily_thought_enabled": "Pensiero del giorno",
+  "settings.name.digest_enabled": "Digest quotidiano",
+  "settings.name.activity": "Reazioni alle parole (qui)"
 }

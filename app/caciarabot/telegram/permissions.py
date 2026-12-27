@@ -28,3 +28,18 @@ async def is_authorized(
         return False
 
     return getattr(member, "status", None) in _ADMIN_STATUSES
+
+
+async def can_change_settings(
+    get_chat_member: Callable[[int, int], Awaitable[object]],
+    chat_id: int,
+    user_id: int,
+    owner_id: int | None,
+    admin_chat_ids: frozenset[int],
+) -> bool:
+    """The owner anywhere; admins of a listed chat, in that chat only."""
+    if owner_id is not None and user_id == owner_id:
+        return True
+    if chat_id not in admin_chat_ids:
+        return False
+    return await is_authorized(get_chat_member, chat_id, user_id, owner_id)

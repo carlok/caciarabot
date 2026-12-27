@@ -1,5 +1,7 @@
 from caciarabot.storage.db import connect
 from caciarabot.storage.repositories import (
+    delete_all_setting_overrides,
+    delete_setting_override,
     disable_category,
     enable_category,
     get_all_chat_ids,
@@ -12,6 +14,7 @@ from caciarabot.storage.repositories import (
     get_disabled_categories,
     get_recent_digest_hashes,
     get_recent_prompt_hashes,
+    get_setting_overrides,
     get_top_counters,
     increment_counter,
     is_chat_awake,
@@ -20,13 +23,17 @@ from caciarabot.storage.repositories import (
     record_digest_sent,
     record_prompt_use,
     record_trigger_fired,
+    save_setting_override,
     set_cached_file_id,
+    set_chat_activity,
     set_chat_awake,
     touch_chat,
 )
 
 __all__ = [
     "connect",
+    "delete_all_setting_overrides",
+    "delete_setting_override",
     "disable_category",
     "enable_category",
     "get_all_chat_ids",
@@ -39,6 +46,7 @@ __all__ = [
     "get_disabled_categories",
     "get_recent_digest_hashes",
     "get_recent_prompt_hashes",
+    "get_setting_overrides",
     "get_top_counters",
     "increment_counter",
     "is_chat_awake",
@@ -47,7 +55,9 @@ __all__ = [
     "record_digest_sent",
     "record_prompt_use",
     "record_trigger_fired",
+    "save_setting_override",
     "set_cached_file_id",
+    "set_chat_activity",
     "set_chat_awake",
     "touch_chat",
 ]

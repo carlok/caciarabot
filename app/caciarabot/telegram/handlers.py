@@ -15,6 +15,7 @@ from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
 
 from caciarabot.bootstrap import load_configuration, load_text_pools
+from caciarabot.config.overrides import apply_overrides
 from caciarabot.engine.ambient import pick_secret_targets, select_emoji_reaction, select_llm_prompt
 from caciarabot.engine.decision import select
 from caciarabot.engine.matcher import find_matches
@@ -207,7 +208,8 @@ async def cmd_reload(message: Message, runtime: Runtime, bot: Bot) -> None:
     prompt_pools = load_text_pools(runtime.config_dir)
     new_locales = load_locales(Path("locales"), bot_config.default_locale)
 
-    runtime.bot_config = bot_config
+    runtime.env_config = bot_config
+    runtime.bot_config = apply_overrides(runtime.db, bot_config)
     runtime.normalization_options = normalization_options
     runtime.limits_config = limits_config
     runtime.rules = rules
