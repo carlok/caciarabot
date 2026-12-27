@@ -231,3 +231,39 @@ def get_disabled_categories(conn: sqlite3.Connection, chat_id: int) -> set[str]:
             "SELECT category FROM chat_disabled_categories WHERE chat_id = ?", (chat_id,)
         )
     }
+
+
+def set_chat_activity(conn: sqlite3.Connection, chat_id: int, activity: float) -> None:
+    # The menu can be the first thing that ever happens in a chat, and
+    # chat_settings has a foreign key to chats.
+    touch_chat(conn, chat_id)
+    conn.execute("UPDATE chat_settings SET activity = ? WHERE chat_id = ?", (activity, chat_id))
+
+
+def get_setting_overrides(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    return conn.execute("SELECT key, value, env_value FROM setting_overrides").fetchall()
+
+
+def save_setting_override(
+    conn: sqlite3.Connection, key: str, value: str, env_value: str, updated_by: int
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO setting_overrides (key, value, env_value, updated_by, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (key) DO UPDATE SET
+            value = excluded.value,
+            env_value = excluded.env_value,
+            updated_by = excluded.updated_by,
+            updated_at = excluded.updated_at
+        """,
+        (key, value, env_value, updated_by, time.time()),
+    )
+
+
+def delete_setting_override(conn: sqlite3.Connection, key: str) -> None:
+    conn.execute("DELETE FROM setting_overrides WHERE key = ?", (key,))
+
+
+def delete_all_setting_overrides(conn: sqlite3.Connection) -> None:
+    conn.execute("DELETE FROM setting_overrides")
