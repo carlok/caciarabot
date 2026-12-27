@@ -63,7 +63,10 @@ async def run_daily_thought_loop(bot: Bot, runtime: Runtime) -> None:
         # no log line, and no daily thought ever again until a restart.
         # CancelledError is a BaseException, so shutdown still works.
         try:
-            await post_daily_thought(bot, runtime)
+            # Checked on waking, not on starting: the switch can be flipped
+            # from the chat while this sleeps.
+            if runtime.bot_config.llm_daily_thought_enabled:
+                await post_daily_thought(bot, runtime)
         except Exception:  # noqa: BLE001
             logger.exception("daily_thought_crashed")
 

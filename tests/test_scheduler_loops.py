@@ -7,6 +7,7 @@ a failing run and fire again the next time it is due.
 """
 
 import asyncio
+import dataclasses
 
 import pytest
 from caciarabot.digest import digest as digest_module
@@ -63,3 +64,32 @@ def test_digest_loop_survives_a_failing_run(make_runtime, monkeypatch):
         )
     )
     assert len(runs) >= 2
+
+
+def test_daily_thought_is_posted_only_while_switched_on(make_runtime, monkeypatch):
+    runtime = make_runtime(bot_config={"llm_daily_thought_enabled": False})
+    ticks = 0
+    posted_on = []
+
+    def next_run(*_args):
+        nonlocal ticks
+        ticks += 1
+        if ticks == 3:
+            # the switch is flipped from the chat while the loop is running
+            runtime.bot_config = dataclasses.replace(
+                runtime.bot_config, llm_daily_thought_enabled=True
+            )
+        if ticks == 5:
+            raise asyncio.CancelledError
+        return 0
+
+    async def job(_bot, _runtime):
+        posted_on.append(ticks)
+
+    monkeypatch.setattr(scheduler, "seconds_until_next", next_run)
+    monkeypatch.setattr(scheduler, "post_daily_thought", job)
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(scheduler.run_daily_thought_loop(object(), runtime))
+
+    assert posted_on == [3, 4]
