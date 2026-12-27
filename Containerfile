@@ -27,6 +27,9 @@ RUN mkdir -p /data && chown 65532:65532 /data
 # provides them without authentication.
 FROM gcr.io/distroless/python3-debian12:nonroot AS runtime
 
+# The bot reads locales/ relative to its working directory.
+WORKDIR /app
+
 COPY --from=runtime-prep --chown=65532:65532 /data /data
 COPY --from=builder --chown=65532:65532 /build/.venv /app/.venv
 COPY --from=builder --chown=65532:65532 /build/locales /app/locales
