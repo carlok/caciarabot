@@ -42,6 +42,7 @@ _NON_CONFIG_VARIABLES = frozenset(
         "CACIARABOT_MEDIA_DIR",
         "CACIARABOT_DATA_DIR",
         "CACIARABOT_OWNER_ID",
+        "CACIARABOT_ADMIN_CHAT_IDS",
     }
 )
 
@@ -150,9 +151,24 @@ def llm_api_key_from_env(environ: Mapping[str, str], base_url: str) -> str | Non
     return None
 
 
+def admin_chat_ids_from_env(environ: Mapping[str, str]) -> tuple[frozenset[int], list[ConfigError]]:
+    """Chats whose administrators may use /settings. Empty means only the owner.
+
+    Deliberately not a BotConfig field: it decides who may change settings,
+    so it must never be one of the things that can be changed.
+    """
+    variable = "CACIARABOT_ADMIN_CHAT_IDS"
+    parts = [part.strip() for part in environ.get(variable, "").split(",") if part.strip()]
+    try:
+        return frozenset(int(part) for part in parts), []
+    except ValueError:
+        message = "expected a comma-separated list of chat ids"
+        return frozenset(), [ConfigError(file=ENV_SOURCE, field=variable, message=message)]
+
+
 def bot_config_from_env(environ: Mapping[str, str]) -> tuple[BotConfig, list[ConfigError]]:
     annotations = typing.get_type_hints(BotConfig)
-    errors: list[ConfigError] = []
+    _, errors = admin_chat_ids_from_env(environ)
     overrides: dict[str, object] = {}
     recognised = set(_NON_CONFIG_VARIABLES)
 
