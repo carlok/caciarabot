@@ -1,5 +1,5 @@
 {
-  "help.text": "CaciaraBot watches the chat and occasionally reacts. Available commands:\n/help - show this message\n/status - show the bot's status in this chat\n/sleep - pause the bot in this chat (admin only)\n/wake - resume the bot in this chat (admin only)\n/categories - show or change active categories (admin only to change)\n/stats - show bot statistics\n/reload - reload configuration (admin only)",
+  "help.text": "CaciaraBot watches the chat and occasionally reacts. Available commands:\n/help - show this message\n/status - show the bot's status in this chat\n/sleep - pause the bot in this chat (admin only)\n/wake - resume the bot in this chat (admin only)\n/categories - show or change active categories (admin only to change)\n/stats - show bot statistics\n/reload - reload configuration (admin only)\n/settings - change how the bot behaves (authorised admins)",
   "status.awake": "Active.",
   "status.sleeping": "Sleeping.",
   "status.passive_reactions_yes": "yes",
@@ -22,5 +22,23 @@
   "stats.line_emoji_reactions_sent": "Emoji reactions: {value} ({percent}% of messages)",
   "stats.top_header": "Most frequent:",
   "reload.success": "Configuration reloaded.",
-  "reload.failed": "Reload failed:\n{errors}"
+  "reload.failed": "Reload failed:\n{errors}",
+  "settings.title": "Settings. They apply to every chat, except word reactions. * = differs from .env",
+  "settings.on": "on",
+  "settings.off": "off",
+  "settings.normal": "normal",
+  "settings.back": "« Back",
+  "settings.reset": "Reset to .env",
+  "settings.expired": "This menu has expired: send /settings again.",
+  "settings.name.passive_reactions": "Passive reactions",
+  "settings.name.emoji_reactions_enabled": "Emoji reactions",
+  "settings.name.emoji_reaction_probability": "Emoji chance",
+  "settings.name.llm_reply_probability": "Reply chance",
+  "settings.name.llm_cited_reply_enabled": "Cited replies",
+  "settings.name.llm_secret_enabled": "Secret",
+  "settings.name.llm_secret_probability": "Secret chance",
+  "settings.name.llm_secret_cooldown_seconds": "Secret cooldown",
+  "settings.name.llm_daily_thought_enabled": "Daily thought",
+  "settings.name.digest_enabled": "Daily digest",
+  "settings.name.activity": "Word reactions (here)"
 }
